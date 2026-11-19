@@ -11,14 +11,14 @@ import {
 } from "lucide-react";
 import AOS from "aos";
 import "aos/dist/aos.css";
-import { usePage, Link } from "@inertiajs/react";
+import { usePage } from "@inertiajs/react";
 
 interface Simple { title: string; title_ja?: string; }
 interface Listy extends Simple { description?: string; description_ja?: string; }
 interface Stat { value: string; label: string; label_ja?: string; }
 interface Step extends Listy { step_number?: number; }
 interface Tech { category: string; category_ja?: string; items: string; }
-interface Work extends Listy { capabilities?: string; capabilities_ja?: string; }
+interface Work extends Listy { capabilities?: string; capabilities_ja?: string; cta_label?: string; cta_label_ja?: string; cta_url?: string; }
 interface Faq { question: string; question_ja?: string; answer: string; answer_ja?: string; }
 
 interface Landing {
@@ -40,16 +40,7 @@ interface Landing {
   service?: { id: number; title: string; title_ja?: string; slug: string } | null;
 }
 
-interface CaseCard {
-  slug: string;
-  title: string; title_ja?: string;
-  description?: string; description_ja?: string;
-  company_name?: string; company_name_ja?: string;
-  tags?: string; tags_ja?: string;
-  logo?: string | null; hero_image?: string | null;
-}
-
-interface Props { landing: Landing; caseStudies?: CaseCard[]; pageSeo?: PageSeoProps; }
+interface Props { landing: Landing; pageSeo?: PageSeoProps; }
 
 const SUB_ICONS = [Smartphone, Code2, Layers, Briefcase, Sparkles, Cpu, TrendingUp, ShieldCheck];
 const WHY_ICONS = [CheckCircle2, Star, Layers, Lock, Target, BadgeCheck, Lightbulb, TrendingUp];
@@ -72,7 +63,7 @@ function SectionHeading({ title, subtitle, align = "center" }: { title: string; 
   );
 }
 
-export default function Landing({ landing, caseStudies = [], pageSeo }: Props) {
+export default function Landing({ landing, pageSeo }: Props) {
   const { lang } = usePage<{ lang: "en" | "ja" }>().props;
   const [popup, setPopup] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -99,9 +90,7 @@ export default function Landing({ landing, caseStudies = [], pageSeo }: Props) {
   const industries = arr(landing.industries);
   const tech = arr(landing.tech_stack);
   const steps = arr(landing.process_steps);
-  const legacyPortfolio = arr(landing.portfolio); // old JSON portfolio — only used when no case studies exist
-  const cases = arr(caseStudies);
-  const viewMore = lang === "ja" ? "詳細を見る" : "View more";
+  const portfolio = arr(landing.portfolio);
   const engagement = arr(landing.engagement_models);
   const faqs = arr(landing.faqs);
 
@@ -333,40 +322,13 @@ export default function Landing({ landing, caseStudies = [], pageSeo }: Props) {
         </section>
       )}
 
-      {/* PORTFOLIO / SUCCESS STORIES — title + short description + "View more" → full case study */}
-      {(cases.length > 0 || legacyPortfolio.length > 0) && (
+      {/* PORTFOLIO */}
+      {portfolio.length > 0 && (
         <section id="portfolio" className="py-20 bg-background scroll-mt-40">
           <div className="container mx-auto px-6 max-w-7xl">
             <SectionHeading title={heading("portfolio", "Our Success Stories", "導入事例")} />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {cases.map((cs, i) => {
-                const desc = v(cs.description, cs.description_ja);
-                const company = v(cs.company_name, cs.company_name_ja);
-                return (
-                  <div key={cs.slug} data-aos="fade-up" data-aos-delay={i * 80}
-                    className="bg-card border border-border rounded-2xl p-6 hover:shadow-lg hover:border-primary/30 transition-all duration-300 flex flex-col">
-                    {cs.logo ? (
-                      <div className="w-12 h-12 rounded-xl border border-border bg-white flex items-center justify-center mb-4 overflow-hidden">
-                        <img src={cs.logo} alt="" className="w-full h-full object-contain p-1" />
-                      </div>
-                    ) : (
-                      <div className="w-12 h-12 bg-primary text-white rounded-xl flex items-center justify-center mb-4">
-                        <Smartphone className="w-6 h-6" />
-                      </div>
-                    )}
-                    {company && <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1">{company}</p>}
-                    <h3 className="font-bold text-primary text-lg mb-2 leading-snug">{v(cs.title, cs.title_ja)}</h3>
-                    {desc && <p className="text-sm text-muted-foreground leading-relaxed mb-4">{desc}</p>}
-                    <Link href={`/services/${landing.slug}/case-studies/${cs.slug}`}
-                      className="mt-auto pt-4 border-t border-border inline-flex items-center gap-2 text-sm font-semibold text-primary hover:gap-3 transition-all">
-                      {viewMore} <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  </div>
-                );
-              })}
-
-              {/* Old JSON portfolio (kept so existing pages don't go blank until stories are re-entered as case studies) */}
-              {cases.length === 0 && legacyPortfolio.map((p, i) => {
+              {portfolio.map((p, i) => {
                 const caps = v(p.capabilities, p.capabilities_ja).split(",").map(c => c.trim()).filter(Boolean);
                 return (
                   <div key={i} data-aos="fade-up" data-aos-delay={i * 80}
@@ -377,6 +339,13 @@ export default function Landing({ landing, caseStudies = [], pageSeo }: Props) {
                     <h3 className="font-bold text-primary text-lg mb-2 leading-snug">{v(p.title, p.title_ja)}</h3>
                     {v(p.description, p.description_ja) && (
                       <p className="text-sm text-muted-foreground leading-relaxed mb-4">{v(p.description, p.description_ja)}</p>
+                    )}
+                    {p.cta_url?.trim() && (
+                      <a href={p.cta_url.trim()}
+                        {...(/^https?:\/\//i.test(p.cta_url.trim()) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                        className="inline-flex items-center gap-2 self-start mb-4 text-sm font-semibold text-primary hover:gap-3 transition-all">
+                        {v(p.cta_label, p.cta_label_ja) || (lang === "ja" ? "詳細を見る" : "View more")} <ArrowRight className="w-4 h-4" />
+                      </a>
                     )}
                     {caps.length > 0 && (
                       <div className="mt-auto flex flex-wrap gap-2 pt-4 border-t border-border">

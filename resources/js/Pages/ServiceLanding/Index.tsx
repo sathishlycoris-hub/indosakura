@@ -21,7 +21,7 @@ interface Simple { title: string; title_ja?: string; }
 interface Stat { value: string; label: string; label_ja?: string; }
 interface Step { step_number?: number; title: string; title_ja?: string; description?: string; description_ja?: string; }
 interface Tech { category: string; category_ja?: string; items: string; }
-interface Work extends Listy { capabilities?: string; capabilities_ja?: string; }
+interface Work extends Listy { capabilities?: string; capabilities_ja?: string; cta_label?: string; cta_label_ja?: string; cta_url?: string; }
 interface Faq { question: string; question_ja?: string; answer: string; answer_ja?: string; }
 type TitlePair = { en?: string; ja?: string };
 
@@ -416,7 +416,7 @@ export default function Index({
               )} />
 
             <SectionBlock title="Portfolio / Success Stories" items={data.portfolio}
-              onAdd={() => add("portfolio", { title: "", title_ja: "", description: "", description_ja: "", capabilities: "", capabilities_ja: "" })}
+              onAdd={() => add("portfolio", { title: "", title_ja: "", description: "", description_ja: "", capabilities: "", capabilities_ja: "", cta_label: "View more", cta_label_ja: "詳細を見る", cta_url: "" })}
               onRemove={i => remove("portfolio", i)}
               render={(item, i) => (
                 <div className="space-y-2">
@@ -424,6 +424,11 @@ export default function Index({
                   <div className="grid grid-cols-2 gap-2">
                     <Field label="Capabilities (EN, comma-separated)"><Input value={item.capabilities || ""} onChange={e => upd("portfolio", i, "capabilities", e.target.value)} /></Field>
                     <Field label="Capabilities (JA)"><Input value={item.capabilities_ja || ""} onChange={e => upd("portfolio", i, "capabilities_ja", e.target.value)} /></Field>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <Field label="Button label (EN)"><Input placeholder="View more" value={item.cta_label || ""} onChange={e => upd("portfolio", i, "cta_label", e.target.value)} /></Field>
+                    <Field label="Button label (JA)"><Input placeholder="詳細を見る" value={item.cta_label_ja || ""} onChange={e => upd("portfolio", i, "cta_label_ja", e.target.value)} /></Field>
+                    <Field label="Button link (e.g. /blogs/casestudies/slug or https://...)"><Input value={item.cta_url || ""} onChange={e => upd("portfolio", i, "cta_url", e.target.value)} /></Field>
                   </div>
                 </div>
               )} />

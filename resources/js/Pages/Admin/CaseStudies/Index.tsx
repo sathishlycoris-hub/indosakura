@@ -18,13 +18,9 @@ interface CaseStudy {
   title: string; title_ja?: string;
   hero_image?: string | null;
   logo?: string | null;
-  parent_type?: "india_desk" | "service_landing";
-  india_desk_id?: number;
-  india_desk_slug?: string;
-  india_desk_title?: string;
-  service_landing_id?: number;
-  service_landing_slug?: string;
-  service_landing_title?: string;
+  india_desk_id: number;
+  india_desk_slug: string;
+  india_desk_title: string;
 }
 
 interface PageData {
@@ -66,12 +62,9 @@ export default function Index() {
     });
   };
 
-  // Case studies are edited from within the owning India Desk's / Service Landing's sheet.
+  // Case studies are edited from within the owning India Desk's sheet.
   const editInIndiaDesk = (deskId: number) => {
     router.visit(route("admin.india_desks.index", { open: deskId }));
-  };
-  const editInServiceLanding = (landingId: number) => {
-    router.visit(route("admin.service_landings.index", { open: landingId }));
   };
 
   return (
@@ -80,7 +73,7 @@ export default function Index() {
         <div>
           <h1 className="text-2xl font-bold">Case Studies</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Case studies live under each India Desk and each Service Landing page. Edit them from the owner's edit sheet.
+            Case studies now live under each India Desk. Edit them from the desk's edit sheet.
           </p>
         </div>
         <Button variant="outline" onClick={openPageSettings}>
@@ -134,7 +127,7 @@ export default function Index() {
           <TableRow>
             <TableHead className="text-white">#</TableHead>
             <TableHead className="text-white">Title</TableHead>
-            <TableHead className="text-white">Source</TableHead>
+            <TableHead className="text-white">India Desk</TableHead>
             <TableHead className="text-white">Slug</TableHead>
             <TableHead className="text-white text-center">Actions</TableHead>
           </TableRow>
@@ -144,25 +137,15 @@ export default function Index() {
             <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">No case studies yet.</TableCell></TableRow>
           )}
           {caseStudies.map((c, i) => (
-            <TableRow key={c.parent_type === "service_landing" ? `landing-${c.service_landing_id}-${c.slug}` : `${c.india_desk_id}-${c.slug}`}>
+            <TableRow key={`${c.india_desk_id}-${c.slug}`}>
               <TableCell>{i + 1}</TableCell>
               <TableCell className="font-medium">{c.title}</TableCell>
-              <TableCell className="text-sm">
-                {c.parent_type === "service_landing"
-                  ? <>Service Landing: {c.service_landing_title}</>
-                  : <>India Desk: {c.india_desk_title}</>}
-              </TableCell>
+              <TableCell className="text-sm">{c.india_desk_title}</TableCell>
               <TableCell className="text-muted-foreground text-xs">{c.slug}</TableCell>
               <TableCell className="text-center">
-                {c.parent_type === "service_landing" ? (
-                  <Button size="sm" variant="outline" onClick={() => editInServiceLanding(c.service_landing_id!)}>
-                    <ExternalLink className="w-3.5 h-3.5 mr-1" /> Edit in Service Landing
-                  </Button>
-                ) : (
-                  <Button size="sm" variant="outline" onClick={() => editInIndiaDesk(c.india_desk_id!)}>
-                    <ExternalLink className="w-3.5 h-3.5 mr-1" /> Edit in India Desk
-                  </Button>
-                )}
+                <Button size="sm" variant="outline" onClick={() => editInIndiaDesk(c.india_desk_id)}>
+                  <ExternalLink className="w-3.5 h-3.5 mr-1" /> Edit in India Desk
+                </Button>
               </TableCell>
             </TableRow>
           ))}

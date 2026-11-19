@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { router, useForm } from "@inertiajs/react";
 import Authenticated from "@/Layouts/AuthenticatedLayout";
 import { Button } from "@/components/ui/button";
@@ -21,20 +21,7 @@ interface Simple { title: string; title_ja?: string; }
 interface Stat { value: string; label: string; label_ja?: string; }
 interface Step { step_number?: number; title: string; title_ja?: string; description?: string; description_ja?: string; }
 interface Tech { category: string; category_ja?: string; items: string; }
-interface Work extends Listy { capabilities?: string; capabilities_ja?: string; }
-interface CaseStudy {
-  id?: number; slug?: string;
-  title: string; title_ja?: string;
-  subtitle?: string; subtitle_ja?: string;
-  company_name?: string; company_name_ja?: string;
-  ceo_name?: string; ceo_name_ja?: string;
-  tags?: string; tags_ja?: string;
-  logo?: string | null; hero_image?: string | null; secondary_image?: string | null;
-  hero_description?: string; hero_description_ja?: string;
-  benefit?: string; benefit_ja?: string;
-  implementation?: string; implementation_ja?: string;
-  content?: string; content_ja?: string;
-}
+interface Work extends Listy { capabilities?: string; capabilities_ja?: string; cta_label?: string; cta_label_ja?: string; cta_url?: string; }
 interface Faq { question: string; question_ja?: string; answer: string; answer_ja?: string; }
 type TitlePair = { en?: string; ja?: string };
 
@@ -56,7 +43,6 @@ interface Landing {
   tech_stack?: Tech[]; process_steps?: Step[]; portfolio?: Work[];
   engagement_models?: Listy[]; faqs?: Faq[];
   section_titles?: Record<string, TitlePair>;
-  case_studies?: CaseStudy[];
   cta_title?: string; cta_title_ja?: string; cta_description?: string; cta_description_ja?: string;
   meta_title?: string; meta_title_ja?: string;
   meta_description?: string; meta_description_ja?: string;
@@ -78,7 +64,7 @@ const SECTION_KEYS: { key: string; label: string }[] = [
 
 const JSON_KEYS = [
   "trust_highlights", "stats", "sub_services", "why_choose", "industries", "tech_stack",
-  "process_steps", "engagement_models", "faqs", "section_titles",
+  "process_steps", "portfolio", "engagement_models", "faqs", "section_titles",
 ] as const;
 
 // Live cleanup while the admin types the URL name (keeps a trailing "-" so words can be separated)
@@ -103,18 +89,17 @@ const emptyForm = () => ({
   meta_keywords: "", meta_keywords_ja: "", og_image: null as File | null,
   trust_highlights: [] as Simple[], stats: [] as Stat[],
   sub_services: [] as Listy[], why_choose: [] as Listy[], industries: [] as Listy[],
-  tech_stack: [] as Tech[], process_steps: [] as Step[], case_studies: [] as any[],
+  tech_stack: [] as Tech[], process_steps: [] as Step[], portfolio: [] as Work[],
   engagement_models: [] as Listy[], faqs: [] as Faq[],
   section_titles: {} as Record<string, TitlePair>,
 });
 
 export default function Index({
-  landings, services, baseUrl, openId,
+  landings, services, baseUrl,
 }: {
   landings: Landing[];
   services: { id: number; title: string; slug: string }[];
   baseUrl: string;
-  openId?: number | null;
 }) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -122,10 +107,6 @@ export default function Index({
   const [langTab, setLangTab] = useState<"en" | "ja">("en");
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState<string | null>(null);
-  const [csLogoFiles, setCsLogoFiles] = useState<Map<number, File>>(new Map());
-  const [csHeroFiles, setCsHeroFiles] = useState<Map<number, File>>(new Map());
-  const [csSecondaryFiles, setCsSecondaryFiles] = useState<Map<number, File>>(new Map());
-  const resetCsFiles = () => { setCsLogoFiles(new Map()); setCsHeroFiles(new Map()); setCsSecondaryFiles(new Map()); };
   const [slugTouched, setSlugTouched] = useState(false); // true once the admin edits the URL name by hand
 
   const { data, setData, reset, processing } = useForm(emptyForm());
@@ -145,13 +126,13 @@ export default function Index({
   };
 
   const openAdd = () => {
-    reset(); setData(emptyForm()); resetCsFiles();
+    reset(); setData(emptyForm());
     setFormErrors({}); setSlugTouched(false); setMode("add"); setCurrent(null); setLangTab("en"); setOpen(true);
   };
 
   const openEdit = (l: Landing) => {
     const f = emptyForm();
-    setMode("edit"); setCurrent(l); setLangTab("en"); setFormErrors({}); setSlugTouched(true); resetCsFiles();
+    setMode("edit"); setCurrent(l); setLangTab("en"); setFormErrors({}); setSlugTouched(true);
     setData({
       ...f,
       service_id: l.service_id ?? "", is_published: !!l.is_published, sort_order: l.sort_order ?? 0,
@@ -171,7 +152,7 @@ export default function Index({
       meta_keywords: l.meta_keywords ?? "", meta_keywords_ja: l.meta_keywords_ja ?? "",
       trust_highlights: l.trust_highlights ?? [], stats: l.stats ?? [],
       sub_services: l.sub_services ?? [], why_choose: l.why_choose ?? [], industries: l.industries ?? [],
-      tech_stack: l.tech_stack ?? [], process_steps: l.process_steps ?? [], case_studies: (l.case_studies ?? []).map(c => ({ ...c })),
+      tech_stack: l.tech_stack ?? [], process_steps: l.process_steps ?? [], portfolio: l.portfolio ?? [],
       engagement_models: l.engagement_models ?? [], faqs: l.faqs ?? [],
       section_titles: l.section_titles ?? {},
     } as any);
@@ -195,10 +176,6 @@ export default function Index({
 
   const submit = () => {
     if (!validate()) return;
-    if (data.case_studies.some((c: any) => !String(c.title || "").trim())) {
-      setFormErrors({ case_studies: "Every Portfolio / Success Story needs a title (or remove the empty one)." });
-      return;
-    }
     const form = new FormData();
     const skip = new Set<string>(["hero_image", "og_image", "is_published", ...JSON_KEYS]);
     Object.entries(data).forEach(([k, v]) => {
@@ -210,12 +187,8 @@ export default function Index({
     if (data.hero_image) form.append("hero_image", data.hero_image);
     if (data.og_image) form.append("og_image", data.og_image);
     JSON_KEYS.forEach(k => form.append(k, JSON.stringify((data as any)[k])));
-    form.append("case_studies", JSON.stringify(data.case_studies));
-    csLogoFiles.forEach((file, i) => form.append(`case_study_logos[${i}]`, file));
-    csHeroFiles.forEach((file, i) => form.append(`case_study_hero_images[${i}]`, file));
-    csSecondaryFiles.forEach((file, i) => form.append(`case_study_secondary_images[${i}]`, file));
 
-    const opts = { onSuccess: () => { reset(); resetCsFiles(); setFormErrors({}); setOpen(false); } };
+    const opts = { onSuccess: () => { reset(); setFormErrors({}); setOpen(false); } };
 
     if (mode === "edit" && current) {
       form.append("_method", "PUT");
@@ -231,30 +204,7 @@ export default function Index({
   };
 
   const add = (k: keyof typeof data, item: any) => setData(k, [...((data as any)[k] as any[]), item]);
-  const reindexFileMap = (map: Map<number, File>, removed: number) => {
-    const next = new Map<number, File>();
-    map.forEach((file, idx) => { if (idx < removed) next.set(idx, file); else if (idx > removed) next.set(idx - 1, file); });
-    return next;
-  };
-  const remove = (k: keyof typeof data, i: number) => {
-    const a = [...((data as any)[k] as any[])]; a.splice(i, 1); setData(k, a as any);
-    if (k === "case_studies") {
-      setCsLogoFiles(p => reindexFileMap(p, i));
-      setCsHeroFiles(p => reindexFileMap(p, i));
-      setCsSecondaryFiles(p => reindexFileMap(p, i));
-    }
-  };
-  const setCsFile = (setter: React.Dispatch<React.SetStateAction<Map<number, File>>>, i: number, file: File | null) =>
-    setter(prev => { const next = new Map(prev); if (file) next.set(i, file); else next.delete(i); return next; });
-
-  // /admin/service-landings?open=ID  → open that landing's edit sheet (link from Insights → Case Studies)
-  useEffect(() => {
-    if (openId) {
-      const l = landings.find(x => x.id === Number(openId));
-      if (l) openEdit(l);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const remove = (k: keyof typeof data, i: number) => { const a = [...((data as any)[k] as any[])]; a.splice(i, 1); setData(k, a as any); };
   const upd = (k: keyof typeof data, i: number, f: string, v: any) => { const a = [...((data as any)[k] as any[])]; a[i] = { ...a[i], [f]: v }; setData(k, a as any); };
   const setSeoData = (key: string, value: any) => setData(key as any, value);
   const setSection = (key: string, lang: "en" | "ja", val: string) =>
@@ -486,104 +436,20 @@ export default function Index({
                 </div>
               )} />
 
-            {/* Portfolio / Success Stories — full case studies (same fields as Solutions & India Desk) */}
-            <SectionBlock title="Portfolio / Success Stories" items={data.case_studies}
-              onAdd={() => add("case_studies", {
-                title: "", title_ja: "", slug: "", subtitle: "", subtitle_ja: "",
-                company_name: "", company_name_ja: "", ceo_name: "", ceo_name_ja: "",
-                tags: "", tags_ja: "", logo: null, hero_image: null, secondary_image: null,
-                hero_description: "", hero_description_ja: "",
-                benefit: "", benefit_ja: "", implementation: "", implementation_ja: "",
-                content: "", content_ja: "",
-              })}
-              onRemove={i => remove("case_studies", i)}
+            <SectionBlock title="Portfolio / Success Stories" items={data.portfolio}
+              onAdd={() => add("portfolio", { title: "", title_ja: "", description: "", description_ja: "", capabilities: "", capabilities_ja: "", cta_label: "View more", cta_label_ja: "詳細を見る", cta_url: "" })}
+              onRemove={i => remove("portfolio", i)}
               render={(item, i) => (
-                <div className="space-y-3">
-                  <p className="text-xs text-muted-foreground bg-primary/5 border border-primary/20 rounded-lg px-3 py-2">
-                    The <b>Title</b> and <b>Description</b> are shown on the landing page with a “View more” link.
-                    The full case study (Subject, Implementation Effect, Content, images) opens on its own page.
-                  </p>
-
-                  <div className="border border-dashed border-primary/30 rounded-lg p-3 bg-primary/5">
-                    <p className="text-xs font-semibold text-primary mb-2">Company Logo (optional)</p>
-                    <div className="flex items-center gap-3">
-                      {csLogoFiles.has(i) ? (
-                        <img src={URL.createObjectURL(csLogoFiles.get(i)!)} alt="" className="w-12 h-12 object-contain rounded-lg border bg-white p-1" />
-                      ) : item.logo ? (
-                        <img src={`/storage/${item.logo}`} alt="" className="w-12 h-12 object-contain rounded-lg border bg-white p-1" />
-                      ) : (
-                        <div className="w-12 h-12 rounded-lg border bg-white flex items-center justify-center text-muted-foreground text-[10px] text-center leading-tight p-1">No logo</div>
-                      )}
-                      <div className="flex-1">
-                        <Input type="file" accept="image/*" className="text-xs" onChange={e => setCsFile(setCsLogoFiles, i, e.target.files?.[0] ?? null)} />
-                        <p className="text-xs text-muted-foreground mt-1">PNG/JPG/SVG · Max 2 MB</p>
-                      </div>
-                    </div>
-                  </div>
-
+                <div className="space-y-2">
+                  <TitleDesc item={item} i={i} field="portfolio" upd={upd} simple />
                   <div className="grid grid-cols-2 gap-2">
-                    <Field label="Title (EN) *"><Input value={item.title} onChange={e => upd("case_studies", i, "title", e.target.value)} /></Field>
-                    <Field label="Title (JA)"><Input value={item.title_ja || ""} onChange={e => upd("case_studies", i, "title_ja", e.target.value)} /></Field>
-                    <Field label="Subtitle (EN)"><Input value={item.subtitle || ""} onChange={e => upd("case_studies", i, "subtitle", e.target.value)} /></Field>
-                    <Field label="Subtitle (JA)"><Input value={item.subtitle_ja || ""} onChange={e => upd("case_studies", i, "subtitle_ja", e.target.value)} /></Field>
-                    <Field label="Company Name (EN)"><Input value={item.company_name || ""} onChange={e => upd("case_studies", i, "company_name", e.target.value)} /></Field>
-                    <Field label="Company Name (JA)"><Input value={item.company_name_ja || ""} onChange={e => upd("case_studies", i, "company_name_ja", e.target.value)} /></Field>
-                    <Field label="CEO / Contact (EN)"><Input value={item.ceo_name || ""} onChange={e => upd("case_studies", i, "ceo_name", e.target.value)} /></Field>
-                    <Field label="CEO / Contact (JA)"><Input value={item.ceo_name_ja || ""} onChange={e => upd("case_studies", i, "ceo_name_ja", e.target.value)} /></Field>
-                    <Field label="Link name (slug)" hint="Used in the View more link. Auto-created from the title if blank.">
-                      <Input value={item.slug || ""} placeholder="ride-booking-app" onChange={e => upd("case_studies", i, "slug", e.target.value)} />
-                    </Field>
-                    <Field label="Tags (comma-separated)"><Input value={item.tags || ""} onChange={e => upd("case_studies", i, "tags", e.target.value)} placeholder="Healthcare, Mobile" /></Field>
+                    <Field label="Capabilities (EN, comma-separated)"><Input value={item.capabilities || ""} onChange={e => upd("portfolio", i, "capabilities", e.target.value)} /></Field>
+                    <Field label="Capabilities (JA)"><Input value={item.capabilities_ja || ""} onChange={e => upd("portfolio", i, "capabilities_ja", e.target.value)} /></Field>
                   </div>
-
-                  <div className="border border-dashed rounded-lg p-3 bg-muted/10">
-                    <p className="text-xs font-semibold mb-2">Hero Image (detail page)</p>
-                    <div className="flex items-center gap-3">
-                      {csHeroFiles.has(i) ? (
-                        <img src={URL.createObjectURL(csHeroFiles.get(i)!)} alt="" className="w-16 h-10 object-cover rounded border" />
-                      ) : item.hero_image ? (
-                        <img src={`/storage/${item.hero_image}`} alt="" className="w-16 h-10 object-cover rounded border" />
-                      ) : (
-                        <div className="w-16 h-10 rounded border bg-white flex items-center justify-center text-muted-foreground text-[10px]">None</div>
-                      )}
-                      <Input type="file" accept="image/*" className="text-xs flex-1" onChange={e => setCsFile(setCsHeroFiles, i, e.target.files?.[0] ?? null)} />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <Field label="Description (EN)" hint="Shown on the landing page card (short) and at the top of the detail page">
-                      <ReactQuill theme="snow" value={item.hero_description || ""} onChange={v => upd("case_studies", i, "hero_description", v)} />
-                    </Field>
-                    <Field label="Description (JA)">
-                      <ReactQuill theme="snow" value={item.hero_description_ja || ""} onChange={v => upd("case_studies", i, "hero_description_ja", v)} />
-                    </Field>
-                    <Field label="Subject (EN)"><ReactQuill theme="snow" value={item.benefit || ""} onChange={v => upd("case_studies", i, "benefit", v)} /></Field>
-                    <Field label="Subject (JA)"><ReactQuill theme="snow" value={item.benefit_ja || ""} onChange={v => upd("case_studies", i, "benefit_ja", v)} /></Field>
-                    <Field label="Implementation Effect (EN)"><ReactQuill theme="snow" value={item.implementation || ""} onChange={v => upd("case_studies", i, "implementation", v)} /></Field>
-                    <Field label="Implementation Effect (JA)"><ReactQuill theme="snow" value={item.implementation_ja || ""} onChange={v => upd("case_studies", i, "implementation_ja", v)} /></Field>
-                  </div>
-
-                  <div className="border border-dashed rounded-lg p-3 bg-muted/10">
-                    <p className="text-xs font-semibold mb-2">Secondary Image (optional, shown in the body)</p>
-                    <div className="flex items-center gap-3">
-                      {csSecondaryFiles.has(i) ? (
-                        <img src={URL.createObjectURL(csSecondaryFiles.get(i)!)} alt="" className="w-16 h-10 object-cover rounded border" />
-                      ) : item.secondary_image ? (
-                        <img src={`/storage/${item.secondary_image}`} alt="" className="w-16 h-10 object-cover rounded border" />
-                      ) : (
-                        <div className="w-16 h-10 rounded border bg-white flex items-center justify-center text-muted-foreground text-[10px]">None</div>
-                      )}
-                      <Input type="file" accept="image/*" className="text-xs flex-1" onChange={e => setCsFile(setCsSecondaryFiles, i, e.target.files?.[0] ?? null)} />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <Field label="Full Content (EN)" hint="Shown when the visitor clicks View more">
-                      <ReactQuill theme="snow" value={item.content || ""} onChange={v => upd("case_studies", i, "content", v)} />
-                    </Field>
-                    <Field label="Full Content (JA)">
-                      <ReactQuill theme="snow" value={item.content_ja || ""} onChange={v => upd("case_studies", i, "content_ja", v)} />
-                    </Field>
+                  <div className="grid grid-cols-3 gap-2">
+                    <Field label="Button label (EN)"><Input placeholder="View more" value={item.cta_label || ""} onChange={e => upd("portfolio", i, "cta_label", e.target.value)} /></Field>
+                    <Field label="Button label (JA)"><Input placeholder="詳細を見る" value={item.cta_label_ja || ""} onChange={e => upd("portfolio", i, "cta_label_ja", e.target.value)} /></Field>
+                    <Field label="Button link (e.g. /blogs/casestudies/slug or https://...)"><Input value={item.cta_url || ""} onChange={e => upd("portfolio", i, "cta_url", e.target.value)} /></Field>
                   </div>
                 </div>
               )} />

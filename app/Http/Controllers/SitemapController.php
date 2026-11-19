@@ -11,7 +11,6 @@ use App\Models\Job;
 use App\Models\Service;
 use App\Models\ServiceItem;
 use App\Models\ServiceLanding;
-use App\Models\ServiceLandingCaseStudy;
 use App\Models\Solution;
 use App\Models\SolutionCaseStudy;
 use Illuminate\Support\Facades\Cache;
@@ -58,9 +57,6 @@ class SitemapController extends Controller
         }
         foreach (ServiceLanding::where('is_published', true)->select('slug', 'updated_at')->get() as $r) {
             $add("/services/{$r->slug}", $r->updated_at);
-        }
-        foreach (ServiceLandingCaseStudy::with('landing:id,slug,is_published')->select('service_landing_id', 'slug', 'updated_at')->get() as $r) {
-            if ($r->landing && $r->landing->is_published) $add("/services/{$r->landing->slug}/case-studies/{$r->slug}", $r->updated_at);
         }
         foreach (Solution::select('slug', 'updated_at')->get() as $r) {
             $add("/solutions/{$r->slug}", $r->updated_at);

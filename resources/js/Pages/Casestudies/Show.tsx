@@ -21,39 +21,30 @@ interface CaseStudy {
   implementation?: string; implementation_ja?: string;
   hero_image?: string | null;
   secondary_image?: string | null;
-  parent_type?: "india_desk" | "solution" | "service_landing";
+  parent_type?: "india_desk" | "solution";
   india_desk_slug?: string;
   india_desk_title?: string;
   india_desk_title_ja?: string;
   solution_slug?: string;
   solution_title?: string;
   solution_title_ja?: string;
-  landing_slug?: string;
-  landing_title?: string;
-  landing_title_ja?: string;
 }
 
 /** Builds the /india-desks/{slug}/case-studies/{slug} or
  * /solutions/{slug}/case-studies/{slug} URL for any case study,
  * regardless of which parent it belongs to. */
-const caseStudyHref = (item: Pick<CaseStudy, "parent_type" | "india_desk_slug" | "solution_slug" | "landing_slug" | "slug">) =>
-  item.parent_type === "service_landing"
-    ? `/services/${item.landing_slug}/case-studies/${item.slug}`
-    : item.parent_type === "solution"
+const caseStudyHref = (item: Pick<CaseStudy, "parent_type" | "india_desk_slug" | "solution_slug" | "slug">) =>
+  item.parent_type === "solution"
     ? `/solutions/${item.solution_slug}/case-studies/${item.slug}`
     : `/india-desks/${item.india_desk_slug}/case-studies/${item.slug}`;
 
 /** Builds the back-link URL to the parent page (India Desk or Solution). */
-const parentHref = (item: Pick<CaseStudy, "parent_type" | "india_desk_slug" | "solution_slug" | "landing_slug">) =>
-  item.parent_type === "service_landing"
-    ? `/services/${item.landing_slug}`
-    : item.parent_type === "solution" ? `/solutions/${item.solution_slug}` : `/india-desks/${item.india_desk_slug}`;
+const parentHref = (item: Pick<CaseStudy, "parent_type" | "india_desk_slug" | "solution_slug">) =>
+  item.parent_type === "solution" ? `/solutions/${item.solution_slug}` : `/india-desks/${item.india_desk_slug}`;
 
 /** A stable React key across both parent types. */
-const caseStudyKey = (item: Pick<CaseStudy, "parent_type" | "india_desk_slug" | "solution_slug" | "landing_slug" | "slug">) =>
-  item.parent_type === "service_landing"
-    ? `landing-${item.landing_slug}-${item.slug}`
-    : item.parent_type === "solution" ? `solution-${item.solution_slug}-${item.slug}` : `india_desk-${item.india_desk_slug}-${item.slug}`;
+const caseStudyKey = (item: Pick<CaseStudy, "parent_type" | "india_desk_slug" | "solution_slug" | "slug">) =>
+  item.parent_type === "solution" ? `solution-${item.solution_slug}-${item.slug}` : `india_desk-${item.india_desk_slug}-${item.slug}`;
 
 export default function Show({
   caseStudy,
@@ -85,9 +76,7 @@ export default function Show({
             href={parentHref(caseStudy)}
             className="text-white/60 text-xs inline-flex items-center gap-1 mb-4 hover:text-white transition-colors"
           >
-            {caseStudy.parent_type === "service_landing"
-              ? getLangValue(lang, caseStudy.landing_title || "", caseStudy.landing_title_ja || "")
-              : caseStudy.parent_type === "solution"
+            {caseStudy.parent_type === "solution"
               ? getLangValue(lang, caseStudy.solution_title || "", caseStudy.solution_title_ja || "")
               : getLangValue(lang, caseStudy.india_desk_title || "", caseStudy.india_desk_title_ja || "")}
           </Link>
