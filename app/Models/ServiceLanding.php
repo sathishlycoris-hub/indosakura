@@ -13,8 +13,10 @@ class ServiceLanding extends Model
 
     public const JSON_KEYS = [
         'trust_highlights', 'stats', 'sub_services', 'why_choose', 'industries',
-        'tech_stack', 'process_steps', 'portfolio', 'engagement_models', 'faqs',
+        'tech_stack', 'process_steps', 'engagement_models', 'faqs',
         'section_titles',
+        // NOTE: 'portfolio' (old JSON) is intentionally not edited any more —
+        // success stories are now real rows in service_landing_case_studies.
     ];
 
     protected $fillable = [
@@ -53,6 +55,17 @@ class ServiceLanding extends Model
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
+    }
+
+    /** Portfolio / Success stories — each has its own detail page. */
+    public function caseStudies()
+    {
+        return $this->hasMany(ServiceLandingCaseStudy::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function findCaseStudyBySlug(string $slug): ?ServiceLandingCaseStudy
+    {
+        return $this->caseStudies()->where('slug', $slug)->first();
     }
 
     /** The URL admins paste anywhere (menus, ads, other pages) → /services/{slug} */

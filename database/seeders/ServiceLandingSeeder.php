@@ -14,7 +14,7 @@ class ServiceLandingSeeder extends Seeder
     {
         $ld = fn (string $t, string $d) => ['title' => $t, 'title_ja' => '', 'description' => $d, 'description_ja' => ''];
 
-        ServiceLanding::updateOrCreate(
+        $landing = ServiceLanding::updateOrCreate(
             ['slug' => 'mobile-app-development-company-tokyo'],
             [
                 'is_published' => true,
@@ -81,11 +81,6 @@ class ServiceLandingSeeder extends Seeder
                     ['step_number' => 4, 'title' => 'Testing & Quality Assurance', 'title_ja' => '', 'description' => '<p>Usability, device compatibility, performance, functionality and security.</p>', 'description_ja' => ''],
                     ['step_number' => 5, 'title' => 'Deployment & Ongoing Support', 'title_ja' => '', 'description' => '<p>App Store and Google Play release support, monitoring and future improvements.</p>', 'description_ja' => ''],
                 ],
-                'portfolio' => [
-                    ['title' => 'Ride Booking Application', 'title_ja' => '', 'description' => 'Ride reservations, real-time driver tracking, fare estimates and secure payments.', 'description_ja' => '', 'capabilities' => 'Location integration, Multi-role app, Booking workflows', 'capabilities_ja' => ''],
-                    ['title' => 'THEROHEAL Physiotherapy Platform', 'title_ja' => '', 'description' => 'Appointment bookings, therapist workflows, treatment management and recovery tracking.', 'description_ja' => '', 'capabilities' => 'Healthcare workflows, Appointments, User dashboards', 'capabilities_ja' => ''],
-                    ['title' => 'QR-Based Safety & Smart Assistance Platform', 'title_ja' => '', 'description' => 'Vehicle safety, visitor management, emergency reporting and real-time notifications.', 'description_ja' => '', 'capabilities' => 'QR scanning, Notifications, Administration, Security workflows', 'capabilities_ja' => ''],
-                ],
                 'engagement_models' => [
                     $ld('Project-Based Development', 'Defined scope, milestones and agreed deliverables for new mobile products.'),
                     $ld('Dedicated Development Team', 'Extend engineering capacity with developers aligned to project priorities.'),
@@ -116,5 +111,30 @@ class ServiceLandingSeeder extends Seeder
                 'meta_description' => 'Custom iOS, Android, cross-platform and enterprise mobile app development in Tokyo by Indo-Sakura Software Japan K.K. Get a free consultation.',
             ]
         );
+
+        // Portfolio / success stories → real case studies (each has a "View more" detail page)
+        $stories = [
+            ['ride-booking-application', 'Ride Booking Application',
+             'Ride reservations, real-time driver tracking, fare estimates and secure payments.',
+             'Location integration, Multi-role app, Booking workflows'],
+            ['theroheal-physiotherapy-platform', 'THEROHEAL Physiotherapy Platform',
+             'Appointment bookings, therapist workflows, treatment management and recovery tracking.',
+             'Healthcare workflows, Appointments, User dashboards'],
+            ['qr-based-safety-smart-assistance-platform', 'QR-Based Safety & Smart Assistance Platform',
+             'Vehicle safety, visitor management, emergency reporting and real-time notifications.',
+             'QR scanning, Notifications, Administration, Security workflows'],
+        ];
+        foreach ($stories as $i => [$slug, $title, $desc, $tags]) {
+            $landing->caseStudies()->updateOrCreate(
+                ['slug' => $slug],
+                [
+                    'title' => $title,
+                    'hero_description' => '<p>' . e($desc) . '</p>',
+                    'tags' => $tags,
+                    'content' => '<p>Full case study content goes here — edit it in Admin → Service Landing.</p>',
+                    'sort_order' => $i,
+                ]
+            );
+        }
     }
 }

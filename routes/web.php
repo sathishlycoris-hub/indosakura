@@ -292,6 +292,9 @@ Route::get('/{legacy}', fn () => redirect('/sitemap.xml', 301))
 
 // ── Service Landing pages (must stay ABOVE /services/{slug} and /services/{a}/{b}) ──
 Route::get('/services/landing', fn () => redirect('/services'));
+// "View more" page of a landing page's success story / case study
+Route::get('/services/{landingSlug}/case-studies/{caseSlug}', [ServiceLandingPageController::class, 'showCaseStudy'])
+    ->name('services.landing.case_study.show');
 // Old link format → new format (landing pages now live at /services/{slug}, served by ServicePageController@show)
 Route::get('/services/landing/{slug}', fn (string $slug) => redirect('/services/' . $slug, 301));
 
