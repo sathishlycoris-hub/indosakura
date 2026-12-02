@@ -3,6 +3,7 @@ import { useForm, router } from "@inertiajs/react";
 import Authenticated from "@/Layouts/AuthenticatedLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Table,
   TableBody,
@@ -27,7 +28,9 @@ interface ClientSection {
   type: "customer" | "alliance" | "contract" | "partner";
   name: string;
   name_ja: string;
-  link?: string; // ✅ link added
+  link?: string;
+  description?: string;
+  description_ja?: string;
 }
 
 interface Client {
@@ -39,6 +42,8 @@ interface Client {
     name: string;
     name_ja?: string;
     link?: string;
+    description?: string;
+    description_ja?: string;
   }[];
 }
 
@@ -74,7 +79,9 @@ export default function Index({ clients }: { clients: Client[] }) {
         type: s.section_type as ClientSection["type"],
         name: s.name ?? "",
         name_ja: s.name_ja ?? "",
-        link: s.link ?? "", // ✅ load link
+        link: s.link ?? "",
+        description: s.description ?? "",
+        description_ja: s.description_ja ?? "",
       })),
     });
   };
@@ -96,7 +103,9 @@ export default function Index({ clients }: { clients: Client[] }) {
             type: s.type,
             name: s.name,
             name_ja: s.name_ja,
-            link: s.link, // ✅ send link
+            link: s.link,
+            description: s.description,
+            description_ja: s.description_ja,
           })),
       },
       {
@@ -119,17 +128,17 @@ export default function Index({ clients }: { clients: Client[] }) {
   const addSection = (type: ClientSection["type"]) => {
     setData("sections", [
       ...data.sections,
-      { type, name: "", name_ja: "", link: "" }, // ✅ include link
+      { type, name: "", name_ja: "", link: "", description: "", description_ja: "" },
     ]);
   };
 
   const updateSection = (
     index: number,
-    field: "name" | "name_ja" | "link",
+    field: "name" | "name_ja" | "link" | "description" | "description_ja",
     value: string
   ) => {
     const updated = [...data.sections];
-    updated[index][field] = value;
+    updated[index] = { ...updated[index], [field]: value };
     setData("sections", updated);
   };
 
@@ -163,14 +172,36 @@ export default function Index({ clients }: { clients: Client[] }) {
               placeholder="Company name"
             />
 
-            {/* Link */}
-            {/* <Input
-              placeholder="https://example.com"
+            {/* Link (shared by EN / JA) */}
+            <Input
+              type="url"
+              placeholder="Company website link e.g. https://example.com"
               value={data.sections[i].link || ""}
-              onChange={(e) =>
-                updateSection(i, "link", e.target.value)
+              onChange={(e) => updateSection(i, "link", e.target.value)}
+            />
+
+            {/* Short description */}
+            <Textarea
+              rows={2}
+              maxLength={1000}
+              placeholder={
+                activeLang === "en"
+                  ? "Short description of the company (English)"
+                  : "会社の簡単な説明（日本語）"
               }
-            /> */}
+              value={
+                activeLang === "en"
+                  ? data.sections[i].description || ""
+                  : data.sections[i].description_ja || ""
+              }
+              onChange={(e) =>
+                updateSection(
+                  i,
+                  activeLang === "en" ? "description" : "description_ja",
+                  e.target.value
+                )
+              }
+            />
 
             {/* Remove */}
             <Button

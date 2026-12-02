@@ -32,21 +32,25 @@ class ClientController extends Controller
             'sections.*.type' => 'nullable|in:customer,alliance,contract,partner',
             'sections.*.name' => 'nullable|string|max:255',
             'sections.*.name_ja' => 'nullable|string|max:255',
-            'sections.*.link' => 'nullable|string|max:255',
+            'sections.*.link' => 'nullable|string|max:500',
+            'sections.*.description' => 'nullable|string|max:1000',
+            'sections.*.description_ja' => 'nullable|string|max:1000',
         ]);
 
         $client = Client::create([
-            'description' => $data['description'],
+            'description' => $data['description'] ?? '',
             'description_ja' => $data['description_ja'] ?? null,
         ]);
 
-        foreach ($data['sections'] as $index => $section) {
+        foreach (($data['sections'] ?? []) as $index => $section) {
             ClientSection::create([
                 'client_id' => $client->id,
                 'section_type' => $section['type'],
                 'name' => $section['name'],
                 'name_ja' => $section['name_ja'] ?? null,
-                'link' => $section['link'] ?? null,
+                'link' => !empty($section['link']) ? trim($section['link']) : null,
+                'description' => $section['description'] ?? null,
+                'description_ja' => $section['description_ja'] ?? null,
                 'sort_order' => $index,
             ]);
         }
@@ -68,24 +72,28 @@ class ClientController extends Controller
             'sections.*.type' => 'nullable|in:customer,alliance,contract,partner',
             'sections.*.name' => 'nullable|string|max:255',
             'sections.*.name_ja' => 'nullable|string|max:255',
-            'sections.*.link' => 'nullable|string|max:255',
+            'sections.*.link' => 'nullable|string|max:500',
+            'sections.*.description' => 'nullable|string|max:1000',
+            'sections.*.description_ja' => 'nullable|string|max:1000',
         ]);
 
         $client->update([
-            'description' => $data['description'],
-            'description_ja' => $data['description_ja'],
+            'description' => $data['description'] ?? '',
+            'description_ja' => $data['description_ja'] ?? null,
         ]);
 
         // Replace sections (same as Jobs)
         $client->sections()->delete();
 
-        foreach ($data['sections'] as $index => $section) {
+        foreach (($data['sections'] ?? []) as $index => $section) {
             ClientSection::create([
                 'client_id' => $client->id,
                 'section_type' => $section['type'],
                 'name' => $section['name'],
                 'name_ja' => $section['name_ja'] ?? null,
-                'link' => $section['link'] ?? null,
+                'link' => !empty($section['link']) ? trim($section['link']) : null,
+                'description' => $section['description'] ?? null,
+                'description_ja' => $section['description_ja'] ?? null,
                 'sort_order' => $index,
             ]);
         }

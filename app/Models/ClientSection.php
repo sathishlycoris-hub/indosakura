@@ -12,7 +12,9 @@ class ClientSection extends Model
         'name',
         'sort_order',
         'name_ja',
-        'link', 
+        'link',
+        'description',
+        'description_ja',
     ];
 
     public function client()

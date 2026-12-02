@@ -142,7 +142,7 @@ export default function ContactPopup({ open, onClose }: ContactPopupProps) {
           </div>
           <div className="mt-8 flex items-center gap-2 text-sm text-white/80">
             <Phone className="w-4 h-4" />
-            <span>03-5633-7776</span>
+            <span>72592 19716</span>
           </div>
         </div>
 

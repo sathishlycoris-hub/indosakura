@@ -8,6 +8,8 @@ interface ClientSection {
   name: string;
   name_ja?: string | null;
   link?: string | null;
+  description?: string | null;
+  description_ja?: string | null;
 }
 
 interface Client {
@@ -42,29 +44,52 @@ export default function Clients() {
   const getCompanies = (type: ClientSection["section_type"]) =>
     client?.sections.filter((s) => s.section_type === type) ?? [];
 
+  const getShortDescription = (s: ClientSection) =>
+    (lang === "en" ? s.description : s.description_ja || s.description) || "";
+
+  // Accepts "example.com", "https://example.com" or an internal "/path"
+  const normalizeLink = (link?: string | null) => {
+    const l = (link ?? "").trim();
+    if (!l) return "";
+    if (/^(https?:\/\/|\/|mailto:|tel:)/i.test(l)) return l;
+    return `https://${l}`;
+  };
+
   const renderCompanyList = (companies: ClientSection[]) => (
-     <div className="columns-1 md:columns-2 gap-8">
-      {companies.map((s, index) => (
-        <div key={index} className="flex items-center gap-2 py-2">
-          <div className="w-2 h-2 bg-primary flex-shrink-0" />
-          {/* {s.link ? (
-            <a
-              href={s.link}
-              target={s.link.startsWith("http") ? "_blank" : "_self"}
-              className="text-muted-foreground hover:text-primary transition-colors"
-            >
-              {getCompanyName(s)}
-            </a>
-          ) : (
-            <span className="text-muted-foreground">
-              {getCompanyName(s)}
-            </span>
-          )} */}
-           <span className="text-muted-foreground">
-              {getCompanyName(s)}
-            </span>
-        </div>
-      ))}
+    <div className="columns-1 md:columns-2 gap-8">
+      {companies.map((s, index) => {
+        const href = normalizeLink(s.link);
+        const isExternal = /^https?:\/\//i.test(href);
+        const desc = getShortDescription(s);
+
+        return (
+          <div key={index} className="py-2 break-inside-avoid">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-primary flex-shrink-0" />
+              {href ? (
+                <a
+                  href={href}
+                  {...(isExternal
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {})}
+                  className="text-primary underline underline-offset-2 hover:opacity-80 transition-opacity"
+                >
+                  {getCompanyName(s)}
+                </a>
+              ) : (
+                <span className="text-muted-foreground">
+                  {getCompanyName(s)}
+                </span>
+              )}
+            </div>
+            {desc && (
+              <p className="pl-4 mt-1 text-sm text-muted-foreground leading-relaxed">
+                {desc}
+              </p>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 
