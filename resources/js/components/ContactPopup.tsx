@@ -32,6 +32,8 @@ export default function ContactPopup({ open, onClose }: ContactPopupProps) {
     telephone: "",
     address: "",
     productService: "",
+    source: "popup",
+    website: "", // honeypot - must stay empty
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -95,8 +97,9 @@ export default function ContactPopup({ open, onClose }: ContactPopupProps) {
         setSubmitted(true);
         setErrors({});
       },
-      onError: () => {
-        toast({ title: "Error", description: "Failed to send.", variant: "destructive" });
+      onError: (errs) => {
+        const first = Object.values(errs || {})[0] as string | undefined;
+        toast({ title: "Error", description: first || "Failed to send.", variant: "destructive" });
       },
       onFinish: () => setIsSubmitting(false),
     });
@@ -156,6 +159,9 @@ export default function ContactPopup({ open, onClose }: ContactPopupProps) {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              <input type="text" name="website" value={formData.website} onChange={handleChange}
+                tabIndex={-1} autoComplete="off" aria-hidden="true"
+                style={{ position: "absolute", left: "-9999px", opacity: 0, height: 0, width: 0 }} />
               <h3 className="text-lg font-semibold mb-2">Send us a message</h3>
 
               <div className="space-y-3">

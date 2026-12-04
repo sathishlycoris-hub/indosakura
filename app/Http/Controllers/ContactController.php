@@ -12,27 +12,36 @@ class ContactController extends Controller
 {
     public function store(Request $request)
     {
-        // Step 1: Verify reCAPTCHA
-        $recaptcha = Http::asForm()->post(
-            'https://www.google.com/recaptcha/api/siteverify',
-            [
-                'secret'   => config('services.recaptcha.secret_key'),
-                'response' => $request->input('recaptcha'),
-                'remoteip' => $request->ip(),
-            ]
-        );
+        $isPopup = $request->input('source') === 'popup';
 
-        if (!data_get($recaptcha->json(), 'success')) {
-            return back()->withErrors(['recaptcha' => 'reCAPTCHA verification failed.']);
+        // Honeypot (popup): bots fill hidden field -> silently pretend success
+        if ($isPopup && filled($request->input('website'))) {
+            return redirect()->route('contact.thank_you');
+        }
+
+        // Step 1: Verify reCAPTCHA (full contact page only; popup has no widget)
+        if (!$isPopup) {
+            $recaptcha = Http::asForm()->post(
+                'https://www.google.com/recaptcha/api/siteverify',
+                [
+                    'secret'   => config('services.recaptcha.secret_key'),
+                    'response' => $request->input('recaptcha'),
+                    'remoteip' => $request->ip(),
+                ]
+            );
+
+            if (!data_get($recaptcha->json(), 'success')) {
+                return back()->withErrors(['recaptcha' => 'reCAPTCHA verification failed.']);
+            }
         }
 
         // Step 2: Validate
         $data = $request->validate([
             'name_en'        => 'required|string|max:255',
             'email'          => 'required|email|max:255',
-            'telephone'      => 'required|string|max:20',
-            'address'        => 'required|string|max:255',
-            'productService' => 'required|string',
+            'telephone'      => 'required|string|max:30',
+            'address'        => 'nullable|string|max:255',
+            'productService' => 'required|string|max:5000',
         ]);
 
         // Step 3: Save to DB
@@ -40,13 +49,18 @@ class ContactController extends Controller
             'name_en'         => $data['name_en'],
             'email'           => $data['email'],
             'telephone'       => $data['telephone'],
-            'address'         => $data['address'],
+            'address'         => $data['address'] ?? '',
             'product_service' => $data['productService'],
         ]);
 
         // Step 4: Send emails
-        Mail::to('sales@mail.indosakura.com')->send(new ContactAdminMail($contact));
-        Mail::to($contact->email)->send(new ContactUserMail($contact));
+        try {
+            Mail::to('sales@indosakura.com')->send(new ContactAdminMail($contact));
+            Mail::to($contact->email)->send(new ContactUserMail($contact));
+        } catch (\Throwable $e) {
+            // Enquiry is already saved; don't fail the visitor because of SMTP issues
+            report($e);
+        }
 
         return redirect()->route('contact.thank_you');
     }
