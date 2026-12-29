@@ -91,8 +91,7 @@ const Profile = ({
     { name: t(cs.loc2_name, cs.loc2_name_ja), address: t(cs.loc2_address, cs.loc2_address_ja), Icon: MapPin },
     { name: t(cs.loc3_name, cs.loc3_name_ja), address: t(cs.loc3_address, cs.loc3_address_ja), Icon: Users },
     { name: t(cs.loc4_name, cs.loc4_name_ja), address: t(cs.loc4_address, cs.loc4_address_ja), Icon: Globe },
-    { name: t(cs.loc5_name, cs.loc5_name_ja), address: t(cs.loc5_address, cs.loc5_address_ja), Icon: Globe },
-  ];
+  ].filter((l) => (l.name ?? "").trim() !== "" || (l.address ?? "").trim() !== ""); // hide empty offices (no blank globe card)
 
 
   // Build stats array from CMS
@@ -174,7 +173,7 @@ services and more, ensuring your business stays ahead in innovation.`
     description: `We’re committed to crafting concepts that help you reach new heights with our 
   GenAI, Mobile app, Software Development, AI/ML Development, ERP solutions, Business 
   Intelligence and Cybersecurity Solutions.`,
-    image: "/image/LocationEng.png"
+    image: "/image/LocationMap.png"
   };
 
   const FeatureCard = ({
@@ -470,22 +469,25 @@ services and more, ensuring your business stays ahead in innovation.`
 
           <div className="w-full flex justify-center mb-0">
             <img
-              src="/image/LocationEng.png"
+              src="/image/LocationMap.png"
               alt="Indo-Sakura Global Locations"
               className="rounded-lg shadow-md w-full"
             />
           </div>
 
           {/* CMS-driven location cards */}
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-5 bg-[#E8E8E8] p-6 rounded-lg shadow-md">
+          <div
+            className="grid gap-x-6 gap-y-5 mt-5 bg-[#E8E8E8] p-6 rounded-lg shadow-md"
+            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))" }}
+          >
             {locations.map(({ name, address, Icon }, i) => (
-              <div key={i} className="flex items-start gap-3">
+              <div key={i} className="flex items-start gap-3 min-w-0">
                 <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
                   <Icon className="w-9 h-9 text-primary" />
                 </div>
-                <div>
-                  <p className="font-semibold text-sm">{name}</p>
-                  <p className="text-sm">{address}</p>
+                <div className="min-w-0">
+                  <p className="font-semibold text-sm break-words">{name}</p>
+                  <p className="text-sm break-words">{address}</p>
                 </div>
               </div>
             ))}

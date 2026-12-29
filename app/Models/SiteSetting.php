@@ -16,7 +16,12 @@ class SiteSetting extends Model
         'nav5_en', 'nav5_ja', 'nav5_href',
         // newly added nav item for "India-Desk" section
         'nav6_en', 'nav6_ja', 'nav6_href',
-        'contact_label_en', 'contact_label_ja',
+        'nav7_en', 'nav7_ja', 'nav7_href',
+        'contact_label_en', 'contact_label_ja', 'contact_href',
+        'footer_tagline_en', 'footer_tagline_ja',
+        'footer_phone', 'footer_email', 'footer_badge_number',
+        'footer_badge_caption', 'footer_badge_caption_ja',
+        'fo1_label', 'fo1_label_ja', 'fo1_place', 'fo1_place_ja', 'fo1_url', 'fo2_label', 'fo2_label_ja', 'fo2_place', 'fo2_place_ja', 'fo2_url', 'fo3_label', 'fo3_label_ja', 'fo3_place', 'fo3_place_ja', 'fo3_url',
 
         // ── Footer headings & bottom bar ──────────────────
         'footer_company_heading_en', 'footer_company_heading_ja',

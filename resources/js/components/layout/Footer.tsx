@@ -1,19 +1,20 @@
 import React from "react";
 import { Link, usePage } from "@inertiajs/react";
-import { Facebook, Linkedin, Youtube, Instagram } from "lucide-react";
+import { Facebook, Linkedin, Youtube, Instagram, MapPin, ExternalLink, Phone, Mail, ArrowRight } from "lucide-react";
 
 type NavItem = { title: string; title_ja?: string; slug: string };
 
 interface SiteSettings {
+  logo_image?: string | null;
+  footer_logo_image?: string | null;
+  footer_tagline_en?: string; footer_tagline_ja?: string;
   footer_company_heading_en: string;     footer_company_heading_ja: string;
   footer_resources_heading_en: string;   footer_resources_heading_ja: string;
   footer_solutions_heading_en: string;   footer_solutions_heading_ja: string;
   footer_services_heading_en: string;    footer_services_heading_ja: string;
-  footer_india_desks_heading_en: string; footer_india_desks_heading_ja: string; // ★ NEW
+  footer_india_desks_heading_en: string; footer_india_desks_heading_ja: string;
   footer_copyright_en: string;           footer_copyright_ja: string;
-  footer_offices_en: string;             footer_offices_ja: string;
   footer_sitemap_en: string;             footer_sitemap_ja: string;
-  footer_logo_image: string | null;
   fc1_en: string; fc1_ja: string; fc1_href: string;
   fc2_en: string; fc2_ja: string; fc2_href: string;
   fc3_en: string; fc3_ja: string; fc3_href: string;
@@ -28,29 +29,30 @@ interface SiteSettings {
   social_linkedin: string;
   social_youtube: string;
   social_instagram: string;
+  // offices row
+  [key: string]: any; // fo1_label, fo1_place, fo1_url … footer_phone, footer_email, footer_badge_*
 }
 
-const DEFAULTS: SiteSettings = {
+const DEFAULTS = {
   footer_company_heading_en:     "Company",     footer_company_heading_ja:     "会社情報",
   footer_resources_heading_en:   "Resources",   footer_resources_heading_ja:   "リソース",
-  footer_solutions_heading_en:   "Solutions",   footer_solutions_heading_ja:   "ソリューション",
+  footer_solutions_heading_en:   "Products",    footer_solutions_heading_ja:   "ソリューション",
   footer_services_heading_en:    "Services",    footer_services_heading_ja:    "サービス",
-  footer_india_desks_heading_en: "India Desks", footer_india_desks_heading_ja: "インドデスク", // ★ NEW
+  footer_india_desks_heading_en: "India-Desk",   footer_india_desks_heading_ja: "インドデスク",
   footer_copyright_en: "© 2026 Indo-Sakura. All rights reserved.",
   footer_copyright_ja: "© 2026 インドサクラ株式会社。無断転載を禁じます。",
-  footer_offices_en:   "Offices in Japan, India & USA",
-  footer_offices_ja:   "日本・インド・アメリカに拠点",
   footer_sitemap_en:   "Sitemap", footer_sitemap_ja: "サイトマップ",
-  footer_logo_image:   null,
-  fc1_en: "About Us",       fc1_ja: "会社概要",     fc1_href: "/corporate/greetings",
-  fc2_en: "Corporate Info", fc2_ja: "企業情報",     fc2_href: "/corporate-info",
-  fc3_en: "Insights",       fc3_ja: "導入事例",     fc3_href: "/blogs",
-  fc4_en: "Careers",        fc4_ja: "採用情報",     fc4_href: "/recruitment",
-  fc5_en: "Contact",        fc5_ja: "お問い合わせ", fc5_href: "/contact",
-  fr1_en: "Blog",             fr1_ja: "ブログ",               fr1_href: "/blogs",
-  fr2_en: "Support",          fr2_ja: "サポート",             fr2_href: "/contact",
-  fr3_en: "Privacy Policy",   fr3_ja: "プライバシーポリシー", fr3_href: "/corporate/policy",
-  fr4_en: "Terms of Service", fr4_ja: "利用規約",             fr4_href: "/usage",
+  footer_tagline_en: "A Japan-headquartered technology company delivering enterprise AI, software development and digital transformation solutions for global businesses.",
+  footer_tagline_ja: "エンタープライズAI、ソフトウェア開発、デジタルトランスフォーメーションを世界中のビジネスに提供する、日本本社のテクノロジー企業です。",
+  fc1_en: "About Us",       fc1_ja: "会社概要",       fc1_href: "/corporate/greetings",
+  fc2_en: "Corporate Info", fc2_ja: "企業情報",       fc2_href: "/corporate-info",
+  fc3_en: "Leadership",     fc3_ja: "リーダーシップ", fc3_href: "/corporate/team",
+  fc4_en: "Careers",        fc4_ja: "採用情報",       fc4_href: "/recruitment",
+  fc5_en: "Contact Us",     fc5_ja: "お問い合わせ",   fc5_href: "/contact",
+  fr1_en: "Insights (Blog)", fr1_ja: "インサイト（ブログ）", fr1_href: "/blogs",
+  fr2_en: "Case Studies",    fr2_ja: "導入事例",             fr2_href: "/blogs/casestudies",
+  fr3_en: "News & Updates",  fr3_ja: "ニュース＆更新情報",   fr3_href: "/corporate/press-release",
+  fr4_en: "", fr4_ja: "", fr4_href: "",
   social_facebook:  "https://www.facebook.com/indosakurasoftwarejapan",
   social_x:         "https://x.com/IndoSakuraJapan/status/1658354411025104896",
   social_linkedin:  "https://www.linkedin.com/company/indo-sakura-software-japan/posts/?feedView=all",
@@ -58,150 +60,184 @@ const DEFAULTS: SiteSettings = {
   social_instagram: "https://www.instagram.com/indosakurasoftware/",
 };
 
+const mapUrl = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+
+const DEFAULT_OFFICES = [
+  { label: "Japan (Headquarters)",       label_ja: "日本（本社）",         place: "Tokyo, Japan",     place_ja: "東京、日本",           url: mapUrl("Tokyo, Japan") },
+  { label: "India (Development Center)", label_ja: "インド（開発センター）", place: "Bengaluru, India", place_ja: "ベンガルール、インド", url: mapUrl("Bengaluru, India") },
+  { label: "USA",                        label_ja: "アメリカ",             place: "California, USA",  place_ja: "カリフォルニア、アメリカ", url: mapUrl("California, USA") },
+];
+
 const Footer = () => {
   const { props } = usePage<{
     lang: "en" | "ja";
     siteSettings?: SiteSettings;
     footerServices?: NavItem[];
     footerSolutions?: NavItem[];
-    footerIndiaDesks?: NavItem[]; // ★ NEW
+    footerIndiaDesks?: NavItem[];
   }>();
   const { lang } = props;
-  const s         = { ...DEFAULTS, ...(props.siteSettings ?? {}) };
-  const services  = props.footerServices  ?? [];
-  const solutions = props.footerSolutions ?? [];
-  const indiaDesks = props.footerIndiaDesks ?? []; // ★ NEW
+  // Empty DB values fall back to defaults; keep intentionally-blank links hidden
+  const db = props.siteSettings ?? ({} as SiteSettings);
+  const s: SiteSettings = { ...DEFAULTS, ...Object.fromEntries(Object.entries(db).filter(([, v]) => v !== null && v !== undefined)) } as SiteSettings;
 
-  const t  = (en: string, ja: string) => lang === "ja" ? ja || en : en;
-  const tv = (en?: string | null, ja?: string | null) => (lang === "ja" ? ja || en : en) || "";
+  const services   = props.footerServices   ?? [];
+  const solutions  = props.footerSolutions  ?? [];
+  const indiaDesks = props.footerIndiaDesks ?? [];
 
-  const footerLogoSrc = s.footer_logo_image
-    ? `/storage/${s.footer_logo_image}`
-    : "/image/logo20.png";
+  const t  = (en?: string | null, ja?: string | null) => (lang === "ja" ? ja || en : en) || "";
 
-  const companyLinks = [
-    { name: t(s.fc1_en, s.fc1_ja), path: s.fc1_href },
-    { name: t(s.fc2_en, s.fc2_ja), path: s.fc2_href },
-    { name: t(s.fc3_en, s.fc3_ja), path: s.fc3_href },
-    { name: t(s.fc4_en, s.fc4_ja), path: s.fc4_href },
-    { name: t(s.fc5_en, s.fc5_ja), path: s.fc5_href },
-  ].filter(l => l.path);
+  const logoSrc  = s.logo_image ? `/storage/${s.logo_image}` : "/image/logo.png";
+  const badgeCaption = t(s.footer_badge_caption, s.footer_badge_caption_ja) ||
+    (lang === "ja" ? "革新・卓越・信頼の歴史" : "Years of Innovation, Excellence & Trust");
 
-  const resourceLinks = [
-    { name: t(s.fr1_en, s.fr1_ja), path: s.fr1_href },
-    { name: t(s.fr2_en, s.fr2_ja), path: s.fr2_href },
-    { name: t(s.fr3_en, s.fr3_ja), path: s.fr3_href },
-    { name: t(s.fr4_en, s.fr4_ja), path: s.fr4_href },
-  ].filter(l => l.path);
+  const companyLinks = [1, 2, 3, 4, 5].map((n) => ({ name: t(s[`fc${n}_en`], s[`fc${n}_ja`]), path: s[`fc${n}_href`] })).filter((l) => l.path && l.name);
+  const resourceLinks = [1, 2, 3, 4].map((n) => ({ name: t(s[`fr${n}_en`], s[`fr${n}_ja`]), path: s[`fr${n}_href`] })).filter((l) => l.path && l.name);
+
+  const offices = [1, 2, 3].map((n, i) => ({
+    label: t(s[`fo${n}_label`], s[`fo${n}_label_ja`]) || t(DEFAULT_OFFICES[i].label, DEFAULT_OFFICES[i].label_ja),
+    place: t(s[`fo${n}_place`], s[`fo${n}_place_ja`]) || t(DEFAULT_OFFICES[i].place, DEFAULT_OFFICES[i].place_ja),
+    url:   s[`fo${n}_url`] || DEFAULT_OFFICES[i].url,
+  }));
+
+  const phone = s.footer_phone || "+91 7259219716";
+  const email = s.footer_email || "info@indosakura.com";
+  const ctaLabel = t(s.contact_label_en, s.contact_label_ja) || "Discuss Your Project";
+  const ctaHref  = s.contact_href || "/contact";
 
   const socialIcons = [
-    { url: s.social_facebook,  icon: <Facebook className="w-5 h-5" />,  label: "Facebook"  },
-    { url: s.social_x,         icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-5 h-5 fill-black"><path d="M18.244 2H21.5l-7.49 8.56L22.5 22h-6.8l-5.35-7.01L4.5 22H1.24l8.04-9.19L1.5 2h6.97l4.84 6.29L18.244 2z" /></svg>, label: "X" },
-    { url: s.social_linkedin,  icon: <Linkedin className="w-5 h-5" />,  label: "LinkedIn"  },
-    { url: s.social_youtube,   icon: <Youtube className="w-5 h-5" />,   label: "YouTube"   },
-    { url: s.social_instagram, icon: <Instagram className="w-5 h-5" />, label: "Instagram" },
-  ].filter(i => i.url);
+    { url: s.social_linkedin,  icon: <Linkedin className="w-4 h-4" />,  label: "LinkedIn"  },
+    { url: s.social_youtube,   icon: <Youtube className="w-4 h-4" />,   label: "YouTube"   },
+    { url: s.social_x,         icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-4 h-4 fill-current"><path d="M18.244 2H21.5l-7.49 8.56L22.5 22h-6.8l-5.35-7.01L4.5 22H1.24l8.04-9.19L1.5 2h6.97l4.84 6.29L18.244 2z" /></svg>, label: "X" },
+    { url: s.social_facebook,  icon: <Facebook className="w-4 h-4" />,  label: "Facebook"  },
+    { url: s.social_instagram, icon: <Instagram className="w-4 h-4" />, label: "Instagram" },
+  ].filter((i) => i.url);
 
-  const linkClass    = "text-xs sm:text-sm text-gray-700 hover:text-primary transition-colors";
-  const headingClass = "font-semibold text-black text-sm sm:text-base mb-3 sm:mb-4";
+  const headingClass = "font-bold text-primary text-base lg:text-lg mb-4";
+  const linkClass    = "text-sm text-gray-800 hover:text-primary transition-colors";
+
+  const Col = ({ title, children }: { title: string; children: React.ReactNode }) => (
+    <div>
+      <h4 className={headingClass}>{title}</h4>
+      <ul className="space-y-2.5">{children}</ul>
+    </div>
+  );
 
   return (
-    <footer className="bg-[#EFEFF4]">
-      <div className="container py-8 md:py-12">
-        <div className="flex flex-col lg:flex-row gap-6 md:gap-8 lg:gap-1 mb-8 md:mb-12">
-          <div className="flex-1">
-            {/* ★ Changed to grid-cols-3 md:grid-cols-4 lg:grid-cols-5 to fit the new column */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 sm:gap-8 lg:gap-3">
+    <footer className="relative overflow-hidden bg-[#FFF3F7] text-gray-900">
+      {/* soft sakura petals */}
+      <div aria-hidden className="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-[60%_40%_60%_40%] bg-white/40 rotate-12 blur-[2px]" />
+      <div aria-hidden className="pointer-events-none absolute top-10 -right-24 w-52 h-52 rounded-[40%_60%_40%_60%] bg-white/30 -rotate-12" />
 
-              {/* Company */}
-              <div>
-                <h4 className={headingClass}>{t(s.footer_company_heading_en, s.footer_company_heading_ja)}</h4>
-                <ul className="space-y-1.5 sm:space-y-2">
-                  {companyLinks.map((item) => (
-                    <li key={item.path}><Link href={item.path} className={linkClass}>{item.name}</Link></li>
-                  ))}
-                </ul>
+      <div className="container relative pt-10 pb-8">
+        {/* ── TOP: brand · link columns · badge ── */}
+        <div className="grid gap-10 lg:grid-cols-[250px_1fr_190px] lg:gap-0">
+          {/* Brand */}
+          <div className="lg:pr-8">
+            <Link href="/" className="inline-block">
+              <img src={logoSrc} alt="Indo-Sakura" className="h-24 w-auto object-contain mix-blend-multiply" />
+            </Link>
+            <p className="mt-5 text-sm leading-relaxed text-gray-800 whitespace-pre-line">
+              {t(s.footer_tagline_en, s.footer_tagline_ja)}
+            </p>
+            {socialIcons.length > 0 && (
+              <div className="mt-6 flex flex-wrap gap-2">
+                {socialIcons.map(({ url, icon, label }) => (
+                  <a key={label} href={url} target="_blank" rel="noopener noreferrer" aria-label={label}
+                    className="w-9 h-9 rounded-lg border-2 border-primary text-primary flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+                    {icon}
+                  </a>
+                ))}
               </div>
+            )}
+          </div>
 
-              {/* Resources */}
-              <div>
-                <h4 className={headingClass}>{t(s.footer_resources_heading_en, s.footer_resources_heading_ja)}</h4>
-                <ul className="space-y-1.5 sm:space-y-2">
-                  {resourceLinks.map((item) => (
-                    <li key={item.path}><Link href={item.path} className={linkClass}>{item.name}</Link></li>
-                  ))}
-                </ul>
-              </div>
-
-               {/* ★ NEW — India Desks */}
+          {/* Link columns */}
+          <div className="lg:border-l lg:border-r border-pink-300/70 lg:px-8">
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-x-6 gap-y-8">
+              <Col title={t(s.footer_company_heading_en, s.footer_company_heading_ja)}>
+                {companyLinks.map((i) => <li key={i.path + i.name}><Link href={i.path} className={linkClass}>{i.name}</Link></li>)}
+              </Col>
+              <Col title={t(s.footer_services_heading_en, s.footer_services_heading_ja)}>
+                {services.map((i) => <li key={i.slug}><Link href={`/services/${i.slug}`} className={linkClass}>{t(i.title, i.title_ja)}</Link></li>)}
+              </Col>
+              <Col title={t(s.footer_solutions_heading_en, s.footer_solutions_heading_ja)}>
+                {solutions.map((i) => <li key={i.slug}><Link href={`/solutions/${i.slug}`} className={linkClass}>{t(i.title, i.title_ja)}</Link></li>)}
+              </Col>
               {indiaDesks.length > 0 && (
-                <div>
-                  <h2 className={headingClass}>{t(s.footer_india_desks_heading_en, s.footer_india_desks_heading_ja)}</h2>
-                  <ul className="space-y-1.5 sm:space-y-2">
-                    {indiaDesks.map((desk) => (
-                      <li key={desk.slug}>
-                        <Link href={`/india-desks/${desk.slug}`} className={linkClass}>{tv(desk.title, desk.title_ja)}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <Col title={t(s.footer_india_desks_heading_en, s.footer_india_desks_heading_ja)}>
+                  {indiaDesks.map((i) => <li key={i.slug}><Link href={`/india-desks/${i.slug}`} className={linkClass}>{t(i.title, i.title_ja)}</Link></li>)}
+                </Col>
               )}
-
-              {/* Solutions */}
-              <div>
-                <h2 className={headingClass}>{t(s.footer_solutions_heading_en, s.footer_solutions_heading_ja)}</h2>
-                <ul className="space-y-1.5 sm:space-y-2">
-                  {solutions.map((sol) => (
-                    <li key={sol.slug}>
-                      <Link href={`/solutions/${sol.slug}`} className={linkClass}>{tv(sol.title, sol.title_ja)}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Services */}
-              <div>
-                <h2 className={headingClass}>{t(s.footer_services_heading_en, s.footer_services_heading_ja)}</h2>
-                <ul className="space-y-1.5 sm:space-y-2">
-                  {services.map((svc) => (
-                    <li key={svc.slug}>
-                      <Link href={`/services/${svc.slug}`} className={linkClass}>{tv(svc.title, svc.title_ja)}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-             
-
+              <Col title={t(s.footer_resources_heading_en, s.footer_resources_heading_ja)}>
+                {resourceLinks.map((i) => <li key={i.path + i.name}><Link href={i.path} className={linkClass}>{i.name}</Link></li>)}
+              </Col>
             </div>
           </div>
 
-          {/* Footer logo */}
-          <div>
-            <img src={footerLogoSrc} alt="20 years of excellence" className="w-16 sm:w-20 object-contain" />
+          {/* Years badge (image already contains the caption) */}
+          <div className="flex flex-col items-center text-center lg:pl-6">
+            {s.footer_logo_image ? (
+              <>
+                <img src={`/storage/${s.footer_logo_image}`} alt={badgeCaption} className="w-32 object-contain" />
+                <p className="mt-3 text-sm font-bold text-primary leading-snug max-w-[11rem]">{badgeCaption}</p>
+              </>
+            ) : (
+              <img src="/image/years-badge.png" alt={badgeCaption}
+                className="w-40 h-auto object-contain mix-blend-multiply" />
+            )}
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="border-t border-gray-600 pt-6">
-          <div className="flex flex-col lg:flex-row justify-between items-start gap-4">
-            <div className="flex flex-col items-start gap-2 text-sm">
-              <p className="text-black">{t(s.footer_copyright_en, s.footer_copyright_ja)}</p>
-              <Link href="/sitemap" className="hover:text-primary text-black transition-colors">
-                {t(s.footer_sitemap_en, s.footer_sitemap_ja)}
-              </Link>
+        {/* ── OFFICES / CONTACT ROW ── */}
+        <div className="mt-8 pt-6 border-t border-pink-300/70 grid gap-6 lg:grid-cols-[1fr_1fr_1fr_1.25fr_auto] items-center">
+          {offices.map((o, i) => (
+            <div key={i} className="flex items-start gap-3 lg:border-r border-pink-300/70 lg:pr-4">
+              <MapPin className="w-7 h-7 text-primary shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-sm text-primary leading-tight">{o.label}</p>
+                <a href={o.url} target="_blank" rel="noopener noreferrer"
+                  className="mt-1 inline-flex items-center gap-1.5 text-sm text-gray-900 underline underline-offset-2 hover:text-primary">
+                  {o.place} <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
             </div>
-            <div className="flex flex-col items-end gap-3">
-              {socialIcons.length > 0 && (
-                <div className="flex gap-3">
-                  {socialIcons.map(({ url, icon, label }) => (
-                    <a key={label} href={url} target="_blank" rel="noopener noreferrer" aria-label={label} className="bg-white rounded-full p-1">
-                      {icon}
-                    </a>
-                  ))}
-                </div>
-              )}
-              <p className="text-sm text-gray-800 text-right">{t(s.footer_offices_en, s.footer_offices_ja)}</p>
+          ))}
+
+          <div className="space-y-2 lg:border-r border-pink-300/70 lg:pr-4">
+            <a href={`tel:${phone.replace(/[^+\d]/g, "")}`} className="flex items-center gap-3 font-bold text-sm hover:text-primary">
+              <Phone className="w-5 h-5 text-primary" /> {phone}
+            </a>
+            <a href={`mailto:${email}`} className="flex items-center gap-3 font-bold text-sm hover:text-primary">
+              <Mail className="w-5 h-5 text-primary" /> {email}
+            </a>
+          </div>
+
+          <Link href={ctaHref}
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-gradient-to-r from-[#d81b6a] to-[#a00e4e] px-6 py-4 text-sm font-semibold text-white shadow-md hover:opacity-90 transition">
+            <Mail className="w-5 h-5" /> {ctaLabel} <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </div>
+
+      {/* ── BOTTOM WAVE BAR ── */}
+      <div className="relative">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none" className="block w-full h-8 sm:h-10" aria-hidden>
+          <defs>
+            <linearGradient id="footerWave" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stopColor="#c2185b" />
+              <stop offset="1" stopColor="#8f0c45" />
+            </linearGradient>
+          </defs>
+          <path d="M0,34 C240,6 520,2 760,22 C1020,44 1240,30 1440,10 L1440,48 L0,48 Z" fill="url(#footerWave)" />
+        </svg>
+        <div className="bg-gradient-to-r from-[#c2185b] to-[#8f0c45] text-white">
+          <div className="container py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
+            <p>{t(s.footer_copyright_en, s.footer_copyright_ja)}</p>
+            <div className="flex items-center divide-x divide-white/40">
+              <Link href="/sitemap" className="pr-4 hover:underline">{t(s.footer_sitemap_en, s.footer_sitemap_ja)}</Link>
+              <Link href="/corporate/policy" className="px-4 hover:underline">{lang === "ja" ? "プライバシーポリシー" : "Privacy Policy"}</Link>
+              <Link href="/usage" className="pl-4 hover:underline">{lang === "ja" ? "利用規約" : "Terms of Service"}</Link>
             </div>
           </div>
         </div>
@@ -211,3 +247,4 @@ const Footer = () => {
 };
 
 export default Footer;
+ 

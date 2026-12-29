@@ -146,13 +146,14 @@ export default function SiteSettingsIndex() {
             </div>
           </div>
           <div className="space-y-3">
-            <h3 className="font-semibold text-base border-b pb-2">Contact Link Label</h3>
+            <h3 className="font-semibold text-base border-b pb-2">Header Button (e.g. “Discuss Your Project”)</h3>
             <Field label="Contact Label" value={data[l === "en" ? "contact_label_en" : "contact_label_ja"] ?? ""}
               onChange={(v) => set(l === "en" ? "contact_label_en" : "contact_label_ja", v)} lang={l} />
+            <Field label="Button link (e.g. /contact or #contact)" value={data["contact_href"] ?? ""} onChange={(v) => set("contact_href", v)} placeholder="/contact" />
           </div>
           <div className="space-y-3">
             <h3 className="font-semibold text-base border-b pb-2">Navigation Links</h3>
-            {[1, 2, 3, 4, 5, 6].map((n) => (
+            {[1, 2, 3, 4, 5, 6, 7].map((n) => (
               <div key={n}>
                 <p className="text-xs text-muted-foreground mb-1">Nav Item {n}</p>
                 <LinkRow prefix="nav" num={n} label={`Nav ${n}`} data={data} set={set} />
@@ -189,8 +190,26 @@ export default function SiteSettingsIndex() {
               lang={l}
             />
           </div>
+                    <div className="space-y-3">
+            <h3 className="font-semibold text-base border-b pb-2">Footer Offices Row</h3>
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="border rounded-lg p-3 space-y-2">
+                <p className="text-xs text-muted-foreground">Office {n}</p>
+                <Field label="Title (e.g. Japan (Headquarters))" value={data[l === "en" ? `fo${n}_label` : `fo${n}_label_ja`] ?? ""} onChange={(v) => set(l === "en" ? `fo${n}_label` : `fo${n}_label_ja`, v)} lang={l} />
+                <Field label="Place (e.g. Tokyo, Japan)" value={data[l === "en" ? `fo${n}_place` : `fo${n}_place_ja`] ?? ""} onChange={(v) => set(l === "en" ? `fo${n}_place` : `fo${n}_place_ja`, v)} lang={l} />
+                <Field label="Place link (Google Maps or any URL)" value={data[`fo${n}_url`] ?? ""} onChange={(v) => set(`fo${n}_url`, v)} placeholder="https://maps.google.com/..." />
+              </div>
+            ))}
+            <Field label="Phone" value={data["footer_phone"] ?? ""} onChange={(v) => set("footer_phone", v)} placeholder="+91 7259219716" />
+            <Field label="Email" value={data["footer_email"] ?? ""} onChange={(v) => set("footer_email", v)} placeholder="info@indosakura.com" />
+          </div>
+          <div className="space-y-3">
+            <h3 className="font-semibold text-base border-b pb-2">Years Badge (right side of footer)</h3>
+            <p className="text-xs text-muted-foreground">Shows the 21 Years badge image. To change it, upload a new image in “Footer Logo” above.</p>
+          </div>
           <div className="space-y-3">
             <h3 className="font-semibold text-base border-b pb-2">Bottom Bar</h3>
+            <Field label="Tagline under the footer logo" textarea value={data[l === "en" ? "footer_tagline_en" : "footer_tagline_ja"] ?? ""} onChange={(v) => set(l === "en" ? "footer_tagline_en" : "footer_tagline_ja", v)} lang={l} />
             <Field label="Copyright" value={data[l === "en" ? "footer_copyright_en" : "footer_copyright_ja"] ?? ""} onChange={(v) => set(l === "en" ? "footer_copyright_en" : "footer_copyright_ja", v)} lang={l} />
             <Field label="Offices Line" value={data[l === "en" ? "footer_offices_en" : "footer_offices_ja"] ?? ""} onChange={(v) => set(l === "en" ? "footer_offices_en" : "footer_offices_ja", v)} lang={l} />
             <Field label="Sitemap Label" value={data[l === "en" ? "footer_sitemap_en" : "footer_sitemap_ja"] ?? ""} onChange={(v) => set(l === "en" ? "footer_sitemap_en" : "footer_sitemap_ja", v)} lang={l} />

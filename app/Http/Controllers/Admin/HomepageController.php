@@ -15,7 +15,7 @@ class HomepageController extends Controller
      */
     private function getSettings(): HomepageSetting
     {
-        return HomepageSetting::firstOrCreate([], [
+        return HomepageSetting::firstOrCreate([], array_merge([
             // Hero defaults
             'hero_heading'    => '20 Years of Legacy Delivering',
             'hero_heading_ja' => '20年の実績と信頼',
@@ -51,7 +51,7 @@ class HomepageController extends Controller
             'solutions_intro_ja'=> 'ビジネス課題を解決し、デジタルトランスフォーメーションを推進する最先端ソリューション',
             'updates_intro'     => 'Stay updated with our latest news, announcements, and industry insights.',
             'updates_intro_ja'  => '最新ニュースやお知らせ、業界情報をご確認ください。',
-        ]);
+        ], HomepageSetting::defaults()));
     }
 
     public function index()
@@ -97,7 +97,21 @@ class HomepageController extends Controller
             'solutions_intro_ja' => 'nullable|string',
             'updates_intro'      => 'nullable|string',
             'updates_intro_ja'   => 'nullable|string',
-        ]);
+        ] + $this->redesignRules());
+
+        // Repeater lists: a missing key means "all rows removed"
+        foreach (HomepageSetting::JSON_KEYS as $key) {
+            $rows = collect($data[$key] ?? [])
+                ->filter(fn ($row) => is_array($row) && filled($row['title'] ?? $row['text'] ?? null))
+                ->map(fn ($row) => array_map(fn ($v) => is_string($v) ? trim($v) : $v, $row))
+                ->values()
+                ->all();
+            $data[$key] = $rows;
+        }
+
+        if (isset($data['insights_count'])) {
+            $data['insights_count'] = max(1, min(6, (int) $data['insights_count']));
+        }
 
         // Handle hero image upload
         if ($request->hasFile('hero_image')) {
@@ -112,5 +126,30 @@ class HomepageController extends Controller
         $settings->update($data);
 
         return back()->with('success', 'Homepage settings saved successfully');
+    }
+
+    /**
+     * Validation rules for the redesigned home page fields.
+     */
+    private function redesignRules(): array
+    {
+        $rules = [];
+
+        foreach (HomepageSetting::BILINGUAL as $key) {
+            $rules[$key]        = 'nullable|string|max:2000';
+            $rules[$key . '_ja'] = 'nullable|string|max:2000';
+        }
+        foreach (HomepageSetting::URLS as $key) {
+            $rules[$key] = 'nullable|string|max:500';
+        }
+        $rules['insights_count'] = 'nullable|integer|min:1|max:6';
+
+        foreach (HomepageSetting::JSON_KEYS as $key) {
+            $rules[$key]          = 'nullable|array|max:12';
+            $rules[$key . '.*']   = 'nullable|array';
+            $rules[$key . '.*.*'] = 'nullable|string|max:1000';
+        }
+
+        return $rules;
     }
 }

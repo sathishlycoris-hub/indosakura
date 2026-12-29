@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\AdminCaseStudyController;
 use App\Http\Controllers\TeamPageController;
 use App\Http\Controllers\SeminarPageController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\HomeEnquiryController;
 use App\Http\Controllers\Admin\ContactController as AdminContactController;
 use App\Http\Controllers\Admin\BlogController;
 use App\Http\Controllers\BlogPageController;
@@ -240,6 +241,11 @@ Route::get('/blogs/seminars/{seminar}', [SeminarPageController::class, 'show']);
 // PUBLIC Contact form submit
 Route::post('/contact/save', [ContactController::class, 'store'])
     ->name('contact.store');
+
+// PUBLIC Home page "Let's build together" enquiry form
+Route::post('/home-enquiry', [HomeEnquiryController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('home.enquiry');
 
 Route::get('/blogs', [BlogPageController::class, 'index']);
 Route::get('/blogs/{slug}', [BlogPageController::class, 'show']);

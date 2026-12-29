@@ -55,7 +55,7 @@ class ContactController extends Controller
 
         // Step 4: Send emails
         try {
-            Mail::to('sales@indosakura.com')->send(new ContactAdminMail($contact));
+            Mail::to('sales@mail.indosakura.com')->send(new ContactAdminMail($contact));
             Mail::to($contact->email)->send(new ContactUserMail($contact));
         } catch (\Throwable $e) {
             // Enquiry is already saved; don't fail the visitor because of SMTP issues

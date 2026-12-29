@@ -41,7 +41,6 @@ class CorpProfileSettingsController extends Controller
             'loc2_name' => 'Osaka Sales Office',       'loc2_name_ja' => '大阪営業所',           'loc2_address' => '1-3-12 Umeda, Kita-ku, Osaka',                'loc2_address_ja' => '大阪市北区梅田1丁目3番12号',
             'loc3_name' => 'India Development Center', 'loc3_name_ja' => 'インド開発センター',   'loc3_address' => 'Bangalore, India',                            'loc3_address_ja' => 'バンガロール、インド',
             'loc4_name' => 'U.S. Sales Office',        'loc4_name_ja' => '米国営業所',           'loc4_address' => 'Albany, NY, USA',                             'loc4_address_ja' => '米国・NY州ALBANY市',
-            'loc5_name' => 'Dubai Sales Office',       'loc5_name_ja' => 'ドバイ営業所',         'loc5_address' => '#3051 Single Biz Tower, Business Bay, Dubai', 'loc5_address_ja' => '#3051 Single Biz Tower Biz Bay, Dubai',
         ]);
     }
 
@@ -80,7 +79,6 @@ class CorpProfileSettingsController extends Controller
             'loc2_name' => 'nullable|string', 'loc2_name_ja' => 'nullable|string', 'loc2_address' => 'nullable|string', 'loc2_address_ja' => 'nullable|string',
             'loc3_name' => 'nullable|string', 'loc3_name_ja' => 'nullable|string', 'loc3_address' => 'nullable|string', 'loc3_address_ja' => 'nullable|string',
             'loc4_name' => 'nullable|string', 'loc4_name_ja' => 'nullable|string', 'loc4_address' => 'nullable|string', 'loc4_address_ja' => 'nullable|string',
-            'loc5_name' => 'nullable|string', 'loc5_name_ja' => 'nullable|string', 'loc5_address' => 'nullable|string', 'loc5_address_ja' => 'nullable|string',
         ]);
 
         $settings->update($data);

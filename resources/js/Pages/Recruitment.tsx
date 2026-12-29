@@ -22,7 +22,7 @@ export default function Recruitment({ jobs, seo }: { jobs: Job[]; seo?: Seo | nu
 
     const stats = [
         { value: "150+", label: lang === "en" ? "Team Members"     : "チームメンバー" },
-        { value: "20+",  label: lang === "en" ? "Years Experience" : "20年以上の実績" },
+        { value: "21+",  label: lang === "en" ? "Years Experience" : "20年以上の実績" },
         { value: "3",    label: lang === "en" ? "Global Offices"   : "グローバル拠点" },
     ];
 
